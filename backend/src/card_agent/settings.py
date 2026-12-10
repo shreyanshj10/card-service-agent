@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     max_output_tokens: int = 8000
     model_timeout_s: float = 30.0
     max_concurrent_model_calls: int = 8
-    prompt_version: str = "v1"
+    prompt_version: str = "v2"
 
     # The supplied accounts are a snapshot: statements fall due on 2026-09-08. Policy windows
     # ("6 months since the last increase") must be measured from the snapshot, not from today,
