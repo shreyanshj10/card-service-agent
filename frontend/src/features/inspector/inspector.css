@@ -1,0 +1,52 @@
+.inspector { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border-left: 1px solid var(--line); background: var(--plane); }
+.tabs { display: flex; gap: 2px; padding: 8px 14px 0; border-bottom: 1px solid var(--line); }
+.tabs [role="tab"] { padding: 7px 10px 9px; font-size: 14px; font-weight: 520; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs [role="tab"]:hover { color: var(--ink); }
+.tabs [aria-selected="true"] { color: var(--ink); border-color: var(--accent); }
+.inspector-close { display: none; margin-left: auto; }
+.inspector-body { overflow-y: auto; padding: 16px 14px 28px; }
+.stack { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+
+.source { display: grid; gap: 8px; width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); margin-bottom: -10px; }
+.source:hover { border-color: var(--line-strong); }
+.source[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.source-head { display: flex; align-items: baseline; gap: 8px; font-size: 13.5px; }
+.source-head .cite { margin: 0; flex: none; }
+.source-title { font-weight: 560; }
+.source-kind { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
+.source-text { font-size: 13.5px; line-height: 1.6; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.source-text mark { background: var(--mark); color: var(--ink); border-radius: 3px; padding: 1px 2px; box-decoration-break: clone; }
+
+.withheld li { padding: 9px 0; border-bottom: 1px solid var(--line); }
+.withheld-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.facts dt { font-size: 12.5px; color: var(--ink-2); }
+.facts dd { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+.rows li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.rows li span:last-child { text-align: right; }
+.notes { display: grid; gap: 6px; font-size: 13.5px; }
+.notes li { padding-left: 12px; border-left: 2px solid var(--line-strong); }
+.query { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 4px; }
+.hits th, .hits td { padding: 6px 4px; }
+
+.legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 8px; }
+.legend li { display: flex; align-items: center; gap: 5px; }
+.swatch { width: 9px; height: 9px; border-radius: 3px; }
+.swatch.model, .span-bar.model { background: var(--series-model); }
+.swatch.tool, .span-bar.tool { background: var(--series-tool); }
+.swatch.verify, .span-bar.verify { background: var(--series-verify); }
+.waterfall button { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; width: 100%; padding: 7px 6px; border-radius: 6px; font-size: 13.5px; }
+.waterfall button:hover { background: var(--mute-soft); }
+.span-name { display: flex; align-items: center; gap: 5px; overflow-wrap: anywhere; }
+.span-name svg { color: var(--bad-text); flex: none; }
+.span-time { color: var(--ink-2); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.span-track { grid-column: 1 / -1; position: relative; height: 6px; border-radius: 3px; background: var(--mute-soft); overflow: hidden; }
+.span-bar { position: absolute; inset-block: 0; min-width: 3px; border-radius: 3px; }
+.json { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font: 12px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 1180px) {
+  .inspector { position: fixed; inset: 0 0 0 auto; width: min(440px, 100vw); z-index: 10; box-shadow: var(--shadow); translate: 100% 0; visibility: hidden; transition: translate 0.2s ease-out, visibility 0.2s; }
+  .inspector.open { translate: 0; visibility: visible; }
+  .inspector-close { display: grid; margin-bottom: 4px; }
+}
