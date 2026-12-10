@@ -1,0 +1,7 @@
+.case-question { max-width: 46ch; }
+.case-why { max-width: 44ch; }
+.case-why p + p { margin-top: 4px; }
+.gate { display: flex; gap: 12px; padding: 14px 16px; align-items: flex-start; }
+.filters { display: flex; gap: 6px; margin-bottom: 10px; }
+.filter { padding: 5px 12px; border-radius: 99px; border: 1px solid var(--line-strong); font-size: 13.5px; background: var(--surface); }
+.filter[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }

@@ -1,0 +1,19 @@
+.app { height: 100%; display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+.topbar { display: flex; align-items: center; gap: 28px; padding: 0 18px; height: 56px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 620; letter-spacing: -0.01em; white-space: nowrap; }
+.brand-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); }
+.nav { display: flex; gap: 4px; align-self: stretch; }
+.nav a { display: flex; align-items: center; padding: 0 12px; color: var(--ink-2); text-decoration: none; font-size: 14px; font-weight: 520; border-block: 2px solid transparent; }
+.nav a:hover { color: var(--ink); }
+.nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.topbar-end { margin-left: auto; }
+.banner { display: flex; gap: 8px; align-items: center; justify-content: center; padding: 8px 16px; font-size: 13.5px; background: var(--warn-soft); color: var(--warn-text); }
+.banner svg { flex: none; }
+.app > main { overflow: auto; }
+.app-view { height: 100%; }
+.app-view[hidden] { display: none; }
+@media (max-width: 640px) {
+  .topbar { gap: 10px; padding: 0 10px; }
+  .brand-name { display: none; }
+  .nav a { padding: 0 8px; font-size: 13.5px; }
+}
