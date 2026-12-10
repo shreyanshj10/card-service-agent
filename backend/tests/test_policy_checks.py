@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 
 from card_agent.domain.text import add_months, inr, numbers_in
-from card_agent.policy_checks import fees, limit_increase
+from card_agent.policy_checks import fees, interest, limit_increase
 
 
 @pytest.fixture
@@ -73,6 +73,17 @@ def test_annual_fee_waiver(accounts, settings):
 def test_late_fee_boundary(accounts, settings, balance, fee):
     account = accounts["CUST-2000"] | {"statement_balance": balance}
     assert fee in numbers_in(fees.late_payment(account, settings.as_of_date).summary)
+
+
+@pytest.mark.parametrize(
+    ("customer", "rate", "amount"),
+    [("CUST-2001", 3.1, 1_891), ("CUST-2004", 3.4, 143)],  # Signature, Classic
+)
+def test_monthly_interest_uses_the_rate_of_the_customers_own_card(
+    accounts, settings, customer, rate, amount
+):
+    result = interest.monthly_interest(accounts[customer], settings.as_of_date)
+    assert {rate, amount} <= numbers_in(result.summary)
 
 
 def test_number_formats_compare_equal():

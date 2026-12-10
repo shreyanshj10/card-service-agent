@@ -1,3 +1,6 @@
+import asyncio
+import time
+
 import pytest
 
 from card_agent.domain.errors import CustomerNotFound, InvalidCategory, UpstreamTimeout
@@ -68,9 +71,33 @@ async def test_internal_fields_never_reach_the_model(make_bank, make_context):
         assert secret not in sent
 
 
-async def test_same_queue_is_not_raised_twice_in_a_turn(make_bank, make_context):
+async def test_separate_issues_get_separate_requests_but_a_repeat_does_not(make_bank, make_context):
     tool, ctx = RaiseServiceRequest(make_bank()), make_context()
-    for _ in range(2):
-        await tool.run(ctx, {"category": "DISPUTES", "summary": "x"})
-    await tool.run(ctx, {"category": "CARDS_URGENT", "summary": "x"})
-    assert [r.queue for r in ctx.requests] == ["DISPUTES", "CARDS_URGENT"]
+    for summary in ("Petrol pump, Pune", "Hotel, Goa", "petrol pump,  Pune"):
+        await tool.run(ctx, {"category": "DISPUTES", "summary": summary})
+    assert len({r.request_id for r in ctx.requests}) == 2
+
+
+async def test_the_same_request_sent_twice_at_once_is_raised_once(make_bank, make_context):
+    bank = make_bank()
+    raise_now = bank.raise_service_request
+
+    def slow(*arguments):  # long enough for the second call to overtake the first
+        time.sleep(0.05)
+        return raise_now(*arguments)
+
+    bank.raise_service_request = slow
+    tool, ctx = RaiseServiceRequest(bank), make_context()
+    same = {"category": "DISPUTES", "summary": "Petrol pump, Pune"}
+    await asyncio.gather(tool.run(ctx, same), tool.run(ctx, same))
+    assert len(ctx.requests) == 1
+
+
+async def test_a_repair_reuses_requests_even_when_reworded(make_bank, make_context):
+    tool, ctx = RaiseServiceRequest(make_bank()), make_context()
+    for summary in ("Petrol pump, Pune", "Hotel, Goa"):
+        await tool.run(ctx, {"category": "DISPUTES", "summary": summary})
+    ctx.repairing = True
+    again = await tool.run(ctx, {"category": "DISPUTES", "summary": "Unknown payment in Pune"})
+    assert len(ctx.requests) == 2
+    assert [e.id for e in again.evidence] == [f"request.{r.request_id}" for r in ctx.requests]

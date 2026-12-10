@@ -186,6 +186,7 @@ class Agent:
             if repairs_left == 0:
                 return None
             repairs_left -= 1
+            ctx.repairing = True
             messages.append({"role": "user", "content": _repair_request(problems)})
         raise ModelsUnavailable("the model did not finish within the step limit")
 

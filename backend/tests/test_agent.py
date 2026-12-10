@@ -139,8 +139,9 @@ async def test_fallback_model_answers_and_is_flagged(harness):
 
 async def test_repair_after_raising_a_request_does_not_raise_another(harness):
     raise_it = ("raise_service_request", {"category": "DISPUTES", "summary": "x"})
+    reworded = ("raise_service_request", {"category": "DISPUTES", "summary": "y"})
     bad = says("raise_request", ("Done, 77 days.", []))
-    reply = await harness(calls(raise_it), bad, calls(raise_it), bad).ask("Fraud")
+    reply = await harness(calls(raise_it), bad, calls(reworded), bad).ask("Fraud")
     assert [r.queue for r in reply.service_requests] == ["DISPUTES"]
 
 

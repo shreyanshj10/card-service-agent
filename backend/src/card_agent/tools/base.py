@@ -1,5 +1,6 @@
 """What a tool is. To add one, subclass Tool and register it in tools/__init__.py."""
 
+import asyncio
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import date
@@ -21,8 +22,11 @@ class TurnContext:
     ledger: EvidenceLedger = field(default_factory=EvidenceLedger)
     searches: list[tuple[str, SearchResult]] = field(default_factory=list)
     requests: list[ServiceRequest] = field(default_factory=list)
+    request_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    raised: dict[tuple[str, str], ServiceRequest] = field(default_factory=dict)
     staff_notes: list[str] = field(default_factory=list)
     degraded: list[str] = field(default_factory=list)
+    repairing: bool = False  # True once a draft has been sent back to the model
 
 
 @dataclass(frozen=True)

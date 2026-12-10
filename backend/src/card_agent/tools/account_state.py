@@ -39,8 +39,8 @@ class GetAccountState(Tool):
     name = "get_account_state"
     description = (
         "Read the signed-in customer's card account, together with the bank's policy checks on it "
-        "(limit increase, annual fee waiver, late payment charge). Takes no arguments: the "
-        "customer is already identified."
+        "(limit increase, annual fee waiver, late payment charge, interest on a carried balance). "
+        "Takes no arguments: the customer is already identified."
     )
     input_schema: dict[str, Any] = {}
 

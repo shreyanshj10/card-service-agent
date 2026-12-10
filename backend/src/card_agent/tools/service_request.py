@@ -5,6 +5,7 @@ from typing import Any
 
 from card_agent.domain.errors import InvalidCategory
 from card_agent.domain.models import Evidence, ServiceRequest
+from card_agent.domain.text import normalise
 from card_agent.integrations.bank import BankTools
 from card_agent.tools.base import Tool, ToolResult, TurnContext
 
@@ -19,6 +20,7 @@ class RaiseServiceRequest(Tool):
         routes = "; ".join(f"{q.name}: {q.intent} ({q.sla_text})" for q in bank.queues.values())
         self.description = (
             "Create a service request for the signed-in customer so that a colleague acts on it. "
+            "One request per issue: two unrecognised transactions need two requests. "
             f"Queues: {routes}."
         )
         self.input_schema: dict[str, Any] = {
@@ -31,11 +33,19 @@ class RaiseServiceRequest(Tool):
         }
 
     async def run(self, ctx: TurnContext, arguments: dict[str, Any]) -> ToolResult:
+        async with ctx.request_lock:  # tool calls in one step run in parallel
+            return await self._raise_once(ctx, arguments)
+
+    async def _raise_once(self, ctx: TurnContext, arguments: dict[str, Any]) -> ToolResult:
         category = arguments["category"]
-        # ponytail: one request per queue per turn, so a repaired draft cannot raise duplicates.
-        # Two disputes in one message share a ticket; use an idempotency key to split them.
-        if existing := next((r for r in ctx.requests if r.queue == category), None):
-            return ToolResult([self._evidence(existing)], "Already raised in this turn.")
+        # Never raise the same thing twice. While repairing a draft the model may reword a summary,
+        # so then every request already in that queue is reused, whatever the wording.
+        key = (category, normalise(arguments["summary"]))
+        existing = [r for r in ctx.requests if ctx.repairing and r.queue == category]
+        if not existing and key in ctx.raised:
+            existing = [ctx.raised[key]]
+        if existing:
+            return ToolResult([self._evidence(r) for r in existing], "Already raised.")
         try:
             raw = await asyncio.to_thread(
                 self._bank.raise_service_request, ctx.customer_id, category, arguments["summary"]
@@ -48,6 +58,7 @@ class RaiseServiceRequest(Tool):
             )
         request = ServiceRequest(**raw, sla_text=self._bank.queues[raw["queue"]].sla_text)
         ctx.requests.append(request)
+        ctx.raised[key] = request
         return ToolResult([self._evidence(request)])
 
     def _evidence(self, request: ServiceRequest) -> Evidence:
